@@ -1,5 +1,4 @@
 import os
-
 os.environ["TORCHDYNAMO_DISABLE"] = "1"
 import hashlib
 import inspect
@@ -166,6 +165,7 @@ class Doc_Processing:
         return a
 
     def _remove_orphans(self, manifest: dict[str, Doc_Hashes], current_stems: Set[str]) -> None:
+
         """
             Removes manifest entries and processed data from pdfs which are not originated from the
             directory input_docs.
@@ -174,14 +174,13 @@ class Doc_Processing:
             manifest (dict[str, Doc_Hashes]): current state of internal processed documents
             current_stems (set[str]): current state of all pdfs from input directory
         """
-        to_be_removed = [stem for stem, _ in (manifest.keys() - current_stems)]
+
+        to_be_removed = [stem for stem in (manifest.keys() - current_stems)]
         for stem in to_be_removed:
             manifest.pop(stem)
             self._remove_processed_data(stem)
 
     def _convert_documents(self, stems: list[str]) -> None:
-        # TODO: merge with read_documents_and_save by using stems = None
-
         to_convert = []
         for stem in stems:
             fps = list(settings.DOCUMENTS_IN_DIR.glob(f"{stem}.pdf"))
@@ -204,9 +203,10 @@ class Doc_Processing:
     def _ensure_converted(self, hashes: dict[str, str], manifest: dict[str, Doc_Hashes]) -> None:
         """Konvertiert nur PDFs, deren JSON fehlt oder deren Inhalt sich geändert hat."""
         to_convert: list[str] = []
-        for doc_id, stem in hashes.items():
+        for stem, doc_id in hashes.items():
             json_path = settings.DOCUMENTS_OUT_DIR / f"{stem}.json"
-            if not os.path.exists(json_path) or (stem in manifest and manifest[stem] != doc_id):
+            if (not os.path.exists(json_path) or
+                    (stem in manifest and manifest[stem].doc_id != doc_id)):
                 to_convert.append(stem)
         if to_convert:
             self._convert_documents(to_convert)
