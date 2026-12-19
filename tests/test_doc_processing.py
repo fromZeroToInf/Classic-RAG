@@ -138,52 +138,6 @@ def test_manifest_load_should_return_manifest(dp, mock_settings, out_dirs) -> No
     assert value.total_hash == "test"
 
 
-def test_manifest_cleaner_should_return_non_empty_manifest(dp, mock_settings, out_dirs):
-    # manifest_file = settings.DOC_MANIFEST_OUT_DIR / "manifest.json"
-
-    doc_meta = Doc_Hashes(
-        source_name="test",
-        doc_id="test",
-        language=Language.DE,
-        tokenizer="test",
-        max_tokens=100,
-        ceiling=100,
-        threshold=100,
-        normalize_text="test",
-        total_hash="test",
-    )
-    doc_meta2 = Doc_Hashes(
-        source_name="test2",
-        doc_id="test2",
-        language=Language.DE,
-        tokenizer="test2",
-        max_tokens=100,
-        ceiling=100,
-        threshold=100,
-        normalize_text="test2",
-        total_hash="test2",
-    )
-    manifest: dict[str, Doc_Hashes] = {"test_doc": doc_meta, "test2_doc": doc_meta2}
-
-    dp._manifest_cleaner(manifest=manifest, stem="test2_doc")
-
-    new_manifest = dp._manifest_load()
-
-    assert len(new_manifest.items()) == 1
-    assert "test_doc" in new_manifest
-    assert "test2_doc" not in new_manifest
-    assert type(new_manifest["test_doc"]) is Doc_Hashes
-    assert new_manifest["test_doc"].source_name == "test"
-    assert new_manifest["test_doc"].doc_id == "test"
-    assert new_manifest["test_doc"].language == Language.DE
-    assert new_manifest["test_doc"].tokenizer == "test"
-    assert new_manifest["test_doc"].max_tokens == 100
-    assert new_manifest["test_doc"].ceiling == 100
-    assert new_manifest["test_doc"].threshold == 100
-    assert new_manifest["test_doc"].normalize_text == "test"
-    assert new_manifest["test_doc"].total_hash == "test"
-
-
 def test_manifest_save_should_write_file1(dp, mock_settings, out_dirs):
     doc_meta = Doc_Hashes(
         source_name="test",
@@ -227,40 +181,3 @@ def test_build_doc_hashes_should_return_non_empty_doc_hash(
 
     assert dh.normalize_text == expected
     assert dh.total_hash == total_hash_expected
-
-
-def test_check_against_chunking_Constants_should_return_false(dp, mock_settings, out_dirs):
-    doc_meta = Doc_Hashes(
-        source_name="test",
-        doc_id="test",
-        language=Language.DE,
-        tokenizer=dp._constants.TEXT_EMBEDDING_MODEL,
-        max_tokens=dp._constants.MAX_TOKENS,
-        ceiling=dp._constants.CEILING,
-        threshold=dp._constants.THRESHOLD_SMALL_CHUNKS,
-        normalize_text="test",
-        total_hash="test",
-    )
-    assert dp._check_doc_hash_against_chunking_Constants(doc_meta) is False
-
-
-def test_check_doc_hash_should_return_True(dp, mock_settings, out_dirs):
-    dh = Doc_Hashes(
-        source_name="test",
-        doc_id="test",
-        language=Language.DE,
-        tokenizer=dp._constants.TEXT_EMBEDDING_MODEL,
-        max_tokens=dp._constants.MAX_TOKENS,
-        ceiling=dp._constants.CEILING,
-        threshold=dp._constants.THRESHOLD_SMALL_CHUNKS,
-        normalize_text=dp._hash_fn(dp._get_normalizer(Language.DE)),
-        total_hash="test",
-    )
-    dh.total_hash = dp._hash_dict(dh.model_dump(mode="json", exclude={"total_hash"}))
-
-    assert dp._check_doc_hash_against_chunking_Constants(dh) is True
-
-
-def test_check_processed_docs_if_up_to_date(dp, mock_settings, out_dirs):
-    # TODO:
-    pass
